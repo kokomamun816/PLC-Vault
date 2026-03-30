@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: /users/{uid}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //   - role: string (optional, enum: ['admin', 'user'])
+    //
+    // Collection: /users/{uid}/topics/{topicId}
+    // Fields:
+    //   - id: string (required)
+    //   - title: string (required, size: 1-100)
+    //   - description: string (optional, size: 0-1000)
+    //   - status: string (required, enum: ['not started', 'ongoing', 'completed'])
+    //   - notes: string (optional)
+    //   - isRevised: boolean (optional)
+    //   - uid: string (required)
+    //   - createdAt: string (optional, ISO 8601)
+    //
+    // Collection: /users/{uid}/notes/{noteId}
+    // Fields:
+    //   - id: string (required)
+    //   - topicId: string (optional)
+    //   - classDate: string (optional)
+    //   - title: string (required, size: 1-200)
+    //   - content: string (required, size: 1-10000)
+    //   - isPinned: boolean (optional)
+    //   - uid: string (required)
+    //   - createdAt: string (required, ISO 8601)
+    //
+    // Collection: /users/{uid}/projects/{projectId}
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required, size: 1-100)
+    //   - description: string (optional, size: 0-1000)
+    //   - status: string (required, enum: ['not started', 'ongoing', 'completed'])
+    //   - notes: string (optional)
+    //   - uid: string (required)
+    //   - createdAt: string (optional, ISO 8601)
+    //
+    // Collection: /users/{uid}/tasks/{taskId}
+    // Fields:
+    //   - id: string (required)
+    //   - text: string (required, size: 1-500)
+    //   - dueDate: string (optional)
+    //   - completed: boolean (required)
+    //   - priority: string (required, enum: ['low', 'medium', 'high'])
+    //   - uid: string (required)
+    //   - createdAt: string (optional, ISO 8601)
+    //
+    // Collection: /users/{uid}/attendance/{date}
+    // Fields:
+    //   - date: string (required, ISO 8601 date)
+    //   - status: string (required, enum: ['present', 'absent'])
+    //   - uid: string (required)
+    //
+    // Collection: /users/{uid}/files/{fileId}
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required, size: 1-255)
+    //   - type: string (required)
+    //   - url: string (required, URL)
+    //   - topicId: string (optional)
+    //   - projectId: string (optional)
+    //   - tags: list (optional, strings)
+    //   - uid: string (required)
+    //   - createdAt: string (required, ISO 8601)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "mamunsikder231@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidDateOnlyString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email']) &&
+             data.uid is string && data.uid.size() > 0 &&
+             data.email is string && isValidEmail(data.email) &&
+             (!('role' in data) || data.role in ['admin', 'user']);
+    }
+
+    function isValidTopic(data) {
+      return hasRequiredFields(['id', 'title', 'status', 'uid']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+             data.status in ['not started', 'ongoing', 'completed'] &&
+             data.uid is string && data.uid.size() > 0 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             (!('notes' in data) || data.notes is string) &&
+             (!('isRevised' in data) || data.isRevised is bool) &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt));
+    }
+
+    function isValidNote(data) {
+      return hasRequiredFields(['id', 'title', 'content', 'uid', 'createdAt']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 10000 &&
+             data.uid is string && data.uid.size() > 0 &&
+             isValidDateString(data.createdAt) &&
+             (!('topicId' in data) || data.topicId is string) &&
+             (!('classDate' in data) || data.classDate is string) &&
+             (!('isPinned' in data) || data.isPinned is bool);
+    }
+
+    function isValidProject(data) {
+      return hasRequiredFields(['id', 'name', 'status', 'uid']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.status in ['not started', 'ongoing', 'completed'] &&
+             data.uid is string && data.uid.size() > 0 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+             (!('notes' in data) || data.notes is string) &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt));
+    }
+
+    function isValidTask(data) {
+      return hasRequiredFields(['id', 'text', 'completed', 'priority', 'uid']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.text is string && data.text.size() > 0 && data.text.size() <= 500 &&
+             data.completed is bool &&
+             data.priority in ['low', 'medium', 'high'] &&
+             data.uid is string && data.uid.size() > 0 &&
+             (!('dueDate' in data) || data.dueDate is string) &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt));
+    }
+
+    function isValidAttendance(data) {
+      return hasRequiredFields(['date', 'status', 'uid']) &&
+             isValidDateOnlyString(data.date) &&
+             data.status in ['present', 'absent'] &&
+             data.uid is string && data.uid.size() > 0;
+    }
+
+    function isValidFile(data) {
+      return hasRequiredFields(['id', 'name', 'url', 'uid', 'createdAt']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 255 &&
+             data.url is string && isValidUrl(data.url) &&
+             data.uid is string && data.uid.size() > 0 &&
+             isValidDateString(data.createdAt) &&
+             (!('type' in data) || data.type is string) &&
+             (!('topicId' in data) || data.topicId is string) &&
+             (!('projectId' in data) || data.projectId is string) &&
+             (!('tags' in data) || data.tags is list);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isOwner(uid) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+
+      match /topics/{topicId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidTopic(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidTopic(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /notes/{noteId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidNote(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidNote(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /projects/{projectId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidProject(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidProject(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidTask(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidTask(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /attendance/{date} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidAttendance(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidAttendance(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /files/{fileId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidFile(request.resource.data) && request.resource.data.uid == uid;
+        allow update: if isOwner(uid) && isValidFile(request.resource.data) && request.resource.data.uid == uid;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    // Default deny
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
