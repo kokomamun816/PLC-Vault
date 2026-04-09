@@ -1,137 +1,199 @@
 {
   "entities": {
-    "Topic": {
-      "title": "Topic",
-      "description": "A study topic or subject.",
+    "curriculumTopic": {
+      "title": "Curriculum Topic",
+      "description": "Educational content for PLC training",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
         "title": { "type": "string" },
         "description": { "type": "string" },
-        "status": { "type": "string", "enum": ["not started", "ongoing", "completed"] },
-        "notes": { "type": "string" },
-        "isRevised": { "type": "boolean" },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "title", "status", "uid"]
-    },
-    "Note": {
-      "title": "Note",
-      "description": "A study note or class note.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "topicId": { "type": "string" },
-        "classDate": { "type": "string" },
-        "title": { "type": "string" },
+        "module": { "type": "string" },
+        "orderIndex": { "type": "number" },
         "content": { "type": "string" },
-        "isPinned": { "type": "boolean" },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "title", "content", "uid", "createdAt"]
+      "required": ["title", "module", "orderIndex"]
     },
-    "Project": {
-      "title": "Project",
-      "description": "A project or assignment.",
+    "device": {
+      "title": "Industrial Device",
+      "description": "Sensors, actuators, and hardware components",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "description": { "type": "string" },
-        "status": { "type": "string", "enum": ["not started", "ongoing", "completed"] },
-        "notes": { "type": "string" },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "name", "status", "uid"]
-    },
-    "Task": {
-      "title": "Task",
-      "description": "A to-do item.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "text": { "type": "string" },
-        "dueDate": { "type": "string" },
-        "completed": { "type": "boolean" },
-        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "text", "completed", "priority", "uid"]
-    },
-    "AttendanceRecord": {
-      "title": "AttendanceRecord",
-      "description": "An attendance record for a specific date.",
-      "type": "object",
-      "properties": {
-        "date": { "type": "string" },
-        "status": { "type": "string", "enum": ["present", "absent"] },
-        "uid": { "type": "string" }
-      },
-      "required": ["date", "status", "uid"]
-    },
-    "FileItem": {
-      "title": "FileItem",
-      "description": "A file uploaded to a project or topic.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
         "name": { "type": "string" },
         "type": { "type": "string" },
-        "url": { "type": "string" },
-        "topicId": { "type": "string" },
-        "projectId": { "type": "string" },
-        "tags": { "type": "array", "items": { "type": "string" } },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "symbol": { "type": "string" },
+        "function": { "type": "string" },
+        "useCase": { "type": "string" },
+        "deltaConnection": { "type": "string" }
       },
-      "required": ["id", "name", "url", "uid", "createdAt"]
+      "required": ["name", "type"]
     },
-    "User": {
-      "title": "User",
-      "description": "User profile information.",
+    "quizQuestion": {
+      "title": "Quiz Question",
+      "description": "MCQ for testing PLC knowledge",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "email": { "type": "string" },
-        "displayName": { "type": "string" },
-        "photoURL": { "type": "string" },
-        "role": { "type": "string", "enum": ["admin", "user"] }
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "number" },
+        "explanation": { "type": "string" },
+        "category": { "type": "string" },
+        "difficulty": { "type": "string" }
       },
-      "required": ["uid", "email"]
+      "required": ["question", "options", "correctAnswer"]
+    },
+    "projectTemplate": {
+      "title": "Project Template",
+      "description": "Pre-defined Delta PLC projects",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "objective": { "type": "string" },
+        "devices": { "type": "array", "items": { "type": "string" } },
+        "ioMapping": { "type": "array" },
+        "logicSteps": { "type": "array", "items": { "type": "string" } },
+        "difficulty": { "type": "string" }
+      },
+      "required": ["name", "objective"]
+    },
+    "category": {
+      "title": "Component Category",
+      "description": "Grouping for industrial hardware",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["name", "slug", "status"]
+    },
+    "brand": {
+      "title": "Hardware Brand",
+      "description": "Manufacturers of PLC components",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "isDeltaPartner": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["name", "isDeltaPartner", "status"]
+    },
+    "industrialComponent": {
+      "title": "Industrial Component",
+      "description": "General hardware like actuators and HMIs",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "brandId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "deltaAddressingPrefix": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["name", "modelNumber", "brandId", "categoryId", "status"]
+    },
+    "sensor": {
+      "title": "Industrial Sensor",
+      "description": "Specialized input devices",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "brandId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "sensorType": { "type": "string" },
+        "outputLogic": { "type": "string" },
+        "sensingRange": { "type": "string" },
+        "deltaAddressingPrefix": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["name", "modelNumber", "brandId", "sensorType", "outputLogic", "status"]
+    },
+    "projectComponentMap": {
+      "title": "Project Component Mapping",
+      "description": "Links components to specific projects",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "componentId": { "type": "string" },
+        "componentType": { "type": "string", "enum": ["component", "sensor"] },
+        "ioAddress": { "type": "string" },
+        "functionInProject": { "type": "string" },
+        "quantity": { "type": "number" }
+      },
+      "required": ["projectId", "componentId", "ioAddress", "functionInProject"]
     }
   },
   "firestore": {
-    "/users/{uid}": {
-      "schema": "User",
-      "description": "User profiles."
+    "/categories/{categoryId}": {
+      "schema": "category",
+      "description": "Hardware categories"
     },
-    "/users/{uid}/topics/{topicId}": {
-      "schema": "Topic",
-      "description": "User study topics."
+    "/brands/{brandId}": {
+      "schema": "brand",
+      "description": "Hardware manufacturers"
     },
-    "/users/{uid}/notes/{noteId}": {
-      "schema": "Note",
-      "description": "User notes."
+    "/components/{componentId}": {
+      "schema": "industrialComponent",
+      "description": "General industrial hardware"
     },
-    "/users/{uid}/projects/{projectId}": {
-      "schema": "Project",
-      "description": "User projects."
+    "/sensors/{sensorId}": {
+      "schema": "sensor",
+      "description": "Specialized sensors"
     },
-    "/users/{uid}/tasks/{taskId}": {
-      "schema": "Task",
-      "description": "User tasks."
+    "/projectComponentMaps/{mapId}": {
+      "schema": "projectComponentMap",
+      "description": "Project-to-Hardware links"
     },
-    "/users/{uid}/attendance/{date}": {
-      "schema": "AttendanceRecord",
-      "description": "User attendance records."
+    "/curriculumTopics/{topicId}": {
+      "schema": "curriculumTopic",
+      "description": "Educational modules"
     },
-    "/users/{uid}/files/{fileId}": {
-      "schema": "FileItem",
-      "description": "User files."
+    "/deviceLibrary/{deviceId}": {
+      "schema": "device",
+      "description": "Industrial hardware library"
+    },
+    "/quizQuestions/{questionId}": {
+      "schema": "quizQuestion",
+      "description": "Practice questions"
+    },
+    "/projectTemplates/{projectId}": {
+      "schema": "projectTemplate",
+      "description": "Standard automation projects"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": "object",
+      "description": "Daily attendance records"
+    },
+    "/files/{fileId}": {
+      "schema": "object",
+      "description": "File metadata"
+    },
+    "/users/{userId}": {
+      "schema": "object",
+      "description": "User profiles and roles"
     }
   }
 }

@@ -21,6 +21,11 @@ export const Projects: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingProjectId, setUploadingProjectId] = useState<string | null>(null);
+  const [filterStatus, setFilterStatus] = useState<Status | 'all'>('all');
+
+  const filteredProjects = projects.filter(p => 
+    filterStatus === 'all' ? true : p.status === filterStatus
+  );
 
   const handleFileClick = (projectId: string) => {
     setUploadingProjectId(projectId);
@@ -92,6 +97,33 @@ export const Projects: React.FC = () => {
         <p className="text-slate-500 mt-1">Practical implementation of industrial automation logic.</p>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        {(['all', 'not started', 'ongoing', 'completed'] as const).map((status) => (
+          <button
+            key={status}
+            onClick={() => setFilterStatus(status)}
+            className={cn(
+              "px-4 py-2 rounded-xl text-sm font-bold transition-all border",
+              filterStatus === status
+                ? "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-100"
+                : "bg-white text-slate-500 border-slate-100 hover:border-slate-200"
+            )}
+          >
+            <span className="capitalize">{status}</span>
+            {status !== 'all' && (
+              <span className="ml-2 px-1.5 py-0.5 bg-black/10 rounded text-[10px]">
+                {projects.filter(p => p.status === status).length}
+              </span>
+            )}
+            {status === 'all' && (
+              <span className="ml-2 px-1.5 py-0.5 bg-black/10 rounded text-[10px]">
+                {projects.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
       <input 
         type="file" 
         ref={fileInputRef} 
@@ -99,7 +131,7 @@ export const Projects: React.FC = () => {
         onChange={handleFileChange} 
       />
       <div className="grid gap-6">
-        {projects.length > 0 ? projects.map((project) => {
+        {filteredProjects.length > 0 ? filteredProjects.map((project) => {
           const StatusIcon = statusIcons[project.status];
           const isExpanded = expandedId === project.id;
           const completedTasks = project.checklist.filter(item => item.completed).length;
@@ -287,7 +319,11 @@ export const Projects: React.FC = () => {
               <FolderKanban className="w-8 h-8 text-slate-300" />
             </div>
             <h3 className="text-lg font-bold text-slate-800">No projects found</h3>
-            <p className="text-slate-400 text-sm mt-1">Initial projects are being set up for you.</p>
+            <p className="text-slate-400 text-sm mt-1">
+              {filterStatus === 'all' 
+                ? "Initial projects are being set up for you." 
+                : `No projects with status "${filterStatus}" found.`}
+            </p>
           </div>
         )}
       </div>

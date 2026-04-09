@@ -42,14 +42,21 @@ class ErrorBoundary extends React.Component<Props, State> {
       // Check if it's a Firestore error JSON
       try {
         const message = this.state.error?.message;
-        if (message && typeof message === 'string' && message.trim().startsWith('{')) {
-          const parsed = JSON.parse(message);
-          if (parsed && typeof parsed === 'object' && parsed.error && parsed.operationType) {
-            errorMessage = `Database error during ${parsed.operationType}: ${parsed.error}`;
-          } else {
+        if (!message || message === "undefined") {
+          errorMessage = "An undefined error occurred.";
+        } else if (typeof message === 'string' && message.trim().startsWith('{')) {
+          try {
+            const parsed = JSON.parse(message);
+            if (parsed && typeof parsed === 'object' && parsed.error && parsed.operationType) {
+              errorMessage = `Database error during ${parsed.operationType}: ${parsed.error}`;
+            } else {
+              errorMessage = message;
+            }
+          } catch (innerError) {
+            // If parsing fails, just use the message as is
             errorMessage = message;
           }
-        } else if (message) {
+        } else {
           errorMessage = message;
         }
       } catch (e) {
