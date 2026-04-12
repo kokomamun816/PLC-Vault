@@ -31,14 +31,17 @@ export const Tools: React.FC = () => {
 
   // Load recent tools from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem('recent_plc_tools');
-    if (saved && saved !== "undefined") {
-      try {
-        setRecentTools(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse recent tools:", e);
-        setRecentTools([]);
+    try {
+      const saved = localStorage.getItem('recent_plc_tools');
+      if (saved && saved !== "undefined" && saved !== "null") {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setRecentTools(parsed);
+        }
       }
+    } catch (e) {
+      console.error("Failed to parse recent tools:", e);
+      setRecentTools([]);
     }
   }, []);
 
@@ -88,7 +91,7 @@ export const Tools: React.FC = () => {
   if (activeTool) {
     const tool = PLC_TOOLS.find(t => t.id === activeTool);
     return (
-      <div className="space-y-6 animate-in fade-in duration-500">
+      <div className="vault-typography space-y-6 animate-in fade-in duration-500">
         <div className="flex items-center gap-4 mb-8">
           <button 
             onClick={() => setActiveTool(null)}
@@ -97,8 +100,8 @@ export const Tools: React.FC = () => {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div>
-            <h1 className="font-serif italic text-3xl text-[#141414]">{tool?.name}</h1>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#141414]/40">PLC Engineering Suite</p>
+            <h1 className="module-title text-3xl text-[#141414]">{tool?.name}</h1>
+            <p className="vault-label mt-1">PLC Engineering Suite</p>
           </div>
         </div>
         
@@ -110,11 +113,11 @@ export const Tools: React.FC = () => {
   }
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="vault-typography space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="font-serif italic text-5xl text-[#080202] font-bold mb-2">PLC Tools</h1>
-          <p className="font-mono text-sm uppercase tracking-[0.2em] text-[#0c0a0a] font-semibold">Industrial Automation Engineering Suite</p>
+          <h1 className="module-title text-5xl text-[#080202] mb-2">PLC Tools</h1>
+          <p className="vault-label">Industrial Automation Engineering Suite</p>
         </div>
         
         <div className="relative w-full md:w-80 group">
@@ -133,8 +136,8 @@ export const Tools: React.FC = () => {
       {recentToolsData.length > 0 && !searchQuery && (
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-[#0c0a0a]">
-            <History size={14} />
-            <p className="font-mono text-xs uppercase tracking-widest font-bold">Recently Opened</p>
+            <History size={14} className="text-[#141414]/40" />
+            <p className="vault-label mb-0">Recently Opened</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {recentToolsData.map((tool) => (
@@ -152,7 +155,7 @@ export const Tools: React.FC = () => {
 
       {/* Tools Grid */}
       <div className="space-y-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#0c0a0a] font-bold">
+        <p className="vault-label">
           {searchQuery ? `Search Results (${filteredTools.length})` : 'All Engineering Tools'}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

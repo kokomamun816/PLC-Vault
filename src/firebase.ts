@@ -7,21 +7,16 @@ import firebaseConfig from '../firebase-applet-config.json';
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
-// Enable Offline Persistence
-if (typeof window !== 'undefined') {
-  enableIndexedDbPersistence(db).catch((err) => {
-    if (err.code === 'failed-precondition') {
-      // Multiple tabs open, persistence can only be enabled in one tab at a time.
-      console.warn('Firestore persistence failed: multiple tabs open');
-    } else if (err.code === 'unimplemented') {
-      // The current browser does not support all of the features required to enable persistence
-      console.warn('Firestore persistence is not supported by this browser');
-    }
-  });
-}
+// Use (default) if firestoreDatabaseId is not provided or empty
+const databaseId = firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '' 
+  ? firebaseConfig.firestoreDatabaseId 
+  : '(default)';
 
+export const db = getFirestore(app, databaseId);
+
+// Storage initialization
+// We use the default bucket from the app config if available
 export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -55,40 +50,66 @@ export interface FirestoreErrorInfo {
 }
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  // Ensure error is not undefined or null
+  const safeError = error || new Error('Unknown error');
+  
   const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
+    error: safeError instanceof Error ? safeError.message : String(safeError),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth.currentUser?.uid || 'anonymous',
+      email: auth.currentUser?.email || 'N/A',
+      emailVerified: auth.currentUser?.emailVerified || false,
+      isAnonymous: auth.currentUser?.isAnonymous || true,
+      tenantId: auth.currentUser?.tenantId || null,
       providerInfo: auth.currentUser?.providerData.map(provider => ({
         providerId: provider.providerId,
-        displayName: provider.displayName,
-        email: provider.email,
-        photoUrl: provider.photoURL
+        displayName: provider.displayName || 'N/A',
+        email: provider.email || 'N/A',
+        photoUrl: provider.photoURL || 'N/A'
       })) || []
     },
     operationType,
     path
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  
+  const jsonString = JSON.stringify(errInfo);
+  console.error('Firestore Error:', jsonString);
+  throw new Error(jsonString);
 }
 
-// Validate Connection to Firestore
-async function testConnection() {
+// Validate Connection to Firestore and Storage
+async function testConnections() {
+  console.log("[Firebase] Testing service connections...");
+  
+  // Test Firestore
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    const testDoc = doc(db, 'test', 'connection');
+    await getDocFromServer(testDoc);
+    console.log("[Firebase] Firestore connection: SUCCESS");
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error("Please check your Firebase configuration. ");
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("[Firebase] Firestore connection FAILED:", errorMessage);
+    
+    if (errorMessage.includes('the client is offline')) {
+      console.error("CRITICAL: Firestore is OFFLINE. Check Project ID and Database ID.");
     }
-    // Skip logging for other errors, as this is simply a connection test.
+  }
+
+  // Test Storage
+  try {
+    // We can't easily "test" storage without a specific file, 
+    // but we can check if the storage instance is initialized.
+    if (storage) {
+      console.log("[Firebase] Storage instance: INITIALIZED");
+      console.log("[Firebase] Storage bucket:", storage.app.options.storageBucket);
+    } else {
+      throw new Error("Storage instance is null");
+    }
+  } catch (error) {
+    console.error("[Firebase] Storage connection FAILED:", error);
   }
 }
-testConnection();
+testConnections();
 
 export { 
   signInWithPopup, 

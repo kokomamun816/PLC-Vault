@@ -82,13 +82,25 @@ export const Verification: React.FC = () => {
   const checkFirebase = async () => {
     setSystemStatus(prev => ({ ...prev, firebase: 'checking' }));
     addLog("Initiating Firebase connection test...");
+    
+    // Log config details (safely)
+    const config = (await import('../../firebase-applet-config.json')).default;
+    addLog(`Project ID: ${config.projectId}`);
+    addLog(`Database ID: ${config.firestoreDatabaseId || '(default)'}`);
+
     try {
-      await getDocFromServer(doc(db, 'public_courses', 'plc_automation'));
+      // Use the dedicated connection test document
+      await getDocFromServer(doc(db, 'test', 'connection'));
       setSystemStatus(prev => ({ ...prev, firebase: 'online' }));
       addLog("Firebase connection verified: ONLINE");
     } catch (e) {
+      const errorMsg = e instanceof Error ? e.message : String(e);
       setSystemStatus(prev => ({ ...prev, firebase: 'offline' }));
-      addLog("Firebase connection failed: OFFLINE");
+      addLog(`Firebase connection failed: ${errorMsg}`);
+      
+      if (errorMsg.includes('the client is offline')) {
+        addLog("CRITICAL: Client is OFFLINE. Check Project ID and Database ID.");
+      }
     }
   };
 

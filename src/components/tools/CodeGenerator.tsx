@@ -32,18 +32,24 @@ export const CodeGenerator: React.FC = () => {
     setError(null);
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const response = await ai.models.generateContent({
+      const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+      
+      const response = await genAI.models.generateContent({
         model: "gemini-3-flash-preview",
-        contents: `Generate Delta PLC (DVP series) logic for this requirement: "${requirement}". 
-        Use Delta PLC conventions:
-        - Inputs: X0, X1, etc.
-        - Outputs: Y0, Y1, etc.
-        - Auxiliary Relays: M0, M1, etc.
-        - Timers: TMR T0 K100 (100ms base)
-        - Counters: CNT C0 K10
-        - Instructions: LD, LDI, AND, ANI, OR, ORI, OUT, SET, RST, etc.
-        Provide a ladder logic visual idea (ASCII style), step-by-step pseudo logic, I/O suggestions, and a beginner-friendly tip specific to Delta PLC.`,
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `Generate Delta PLC (DVP series) logic for this requirement: "${requirement}". 
+            Use Delta PLC conventions:
+            - Inputs: X0, X1, etc.
+            - Outputs: Y0, Y1, etc.
+            - Auxiliary Relays: M0, M1, etc.
+            - Timers: TMR T0 K100 (100ms base)
+            - Counters: CNT C0 K10
+            - Instructions: LD, LDI, AND, ANI, OR, ORI, OUT, SET, RST, etc.
+            Provide a ladder logic visual idea (ASCII style), step-by-step pseudo logic, I/O suggestions, and a beginner-friendly tip specific to Delta PLC.`
+          }]
+        }],
         config: {
           responseMimeType: "application/json",
           responseSchema: {
@@ -76,10 +82,20 @@ export const CodeGenerator: React.FC = () => {
       });
 
       const text = response.text;
-      if (!text) {
-        throw new Error("No response text received from AI.");
+      if (!text || typeof text !== 'string') {
+        throw new Error("No valid response text received from AI.");
       }
-      const data = JSON.parse(text);
+
+      let data: GeneratedLogic;
+      try {
+        // Clean the text in case it has markdown blocks
+        const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
+        data = JSON.parse(cleanText);
+      } catch (parseErr) {
+        console.error("JSON Parse Error:", parseErr, "Raw text:", text);
+        throw new Error("The AI returned an invalid response format. Please try again.");
+      }
+      
       setResult(data);
     } catch (err) {
       console.error("Generation error:", err);

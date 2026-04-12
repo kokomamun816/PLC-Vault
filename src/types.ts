@@ -133,6 +133,12 @@ export interface HardwareComponent {
   ioType: 'DI' | 'DO' | 'AI' | 'AO' | 'Mixed';
   deltaAddressingPrefix?: string;
   imageUrl?: string;
+  storagePath?: string;
+  imageFileName?: string;
+  imageStatus: 'approved' | 'pending' | 'missing' | 'rejected';
+  imageSource?: 'upload' | 'ai-generated' | 'url';
+  imagePrompt?: string;
+  imageUpdatedAt?: string;
   tags: string[];
   difficultyLevel: 'Beginner' | 'Intermediate' | 'Advanced';
   status: 'active' | 'draft' | 'archived';

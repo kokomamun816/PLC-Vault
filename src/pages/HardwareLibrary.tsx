@@ -3,7 +3,6 @@ import { Search, Filter, SlidersHorizontal, Grid, List, X, Cpu } from 'lucide-re
 import { HardwareService } from '../services/hardwareService';
 import { HardwareComponent, Sensor, HardwareCategory, HardwareBrand } from '../types';
 import { HardwareCard } from '../components/hardware/HardwareCard';
-import { HardwareDetail } from '../components/hardware/HardwareDetail';
 import { cn } from '../lib/utils';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
@@ -18,7 +17,6 @@ export const HardwareLibrary: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
-  const [selectedItem, setSelectedItem] = useState<HardwareComponent | Sensor | null>(null);
 
   useEffect(() => {
     const unsubComponents = HardwareService.subscribeToComponents(setComponents);
@@ -57,13 +55,13 @@ export const HardwareLibrary: React.FC = () => {
   }, [allHardware]);
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="vault-typography space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="font-serif italic text-5xl text-[#080202] font-bold mb-2 tracking-tight">Hardware Vault</h1>
+          <h1 className="module-title text-5xl text-[#080202] mb-2">Hardware Vault</h1>
           <div className="flex items-center gap-3">
-            <p className="font-mono text-sm uppercase tracking-[0.2em] text-[#0c0a0a] font-semibold">Industrial Component & Sensor Database</p>
+            <p className="vault-label">Industrial Component & Sensor Database</p>
             {!isOnline && (
               <span className="px-2 py-0.5 bg-[#FF6321] text-white font-mono text-[8px] uppercase tracking-widest font-bold">Offline Mode</span>
             )}
@@ -86,7 +84,7 @@ export const HardwareLibrary: React.FC = () => {
       <div className="bg-white border-2 border-[#141414] p-4 flex flex-wrap items-center gap-6 shadow-[8px_8px_0px_0px_rgba(20,20,20,0.05)]">
         <div className="flex items-center gap-2 text-[#141414]/40">
           <SlidersHorizontal size={14} />
-          <span className="font-mono text-[10px] uppercase tracking-widest font-bold">Filters</span>
+          <span className="vault-label mb-0">Filters</span>
         </div>
 
         <div className="flex flex-wrap gap-4 flex-1">
@@ -141,7 +139,6 @@ export const HardwareLibrary: React.FC = () => {
             item={item}
             categoryName={categories.find(c => c.id === item.categoryId)?.name}
             brandName={brands.find(b => b.id === item.brandId)?.name}
-            onClick={() => setSelectedItem(item)}
           />
         ))}
       </div>
@@ -164,14 +161,6 @@ export const HardwareLibrary: React.FC = () => {
           </button>
         </div>
       )}
-
-      {/* Detail Modal */}
-      <HardwareDetail
-        item={selectedItem}
-        category={categories.find(c => c.id === selectedItem?.categoryId)}
-        brand={brands.find(b => b.id === selectedItem?.brandId)}
-        onClose={() => setSelectedItem(null)}
-      />
     </div>
   );
 };

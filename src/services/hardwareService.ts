@@ -21,5 +21,13 @@ export const HardwareService = {
   brands: BrandService,
   projects: ProjectService,
   mappings: MappingService,
-  utils: HardwareUtils
+  utils: HardwareUtils,
+
+  // Direct access helpers
+  getComponentBySlug: ComponentService.getBySlug,
+  getSensorBySlug: SensorService.getBySlug,
+  
+  // AI Helpers
+  saveAIComponentImage: ComponentService.saveAIImage,
+  saveAISensorImage: SensorService.saveAIImage
 };

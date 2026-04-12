@@ -49,8 +49,12 @@ export const CurriculumService = {
     const path = `users/${uid}/progress`;
     try {
       const ref = doc(db, path, topicId);
+      // Filter out undefined values
+      const cleanProgress = Object.fromEntries(
+        Object.entries(progress).filter(([_, v]) => v !== undefined)
+      );
       await setDoc(ref, { 
-        ...progress, 
+        ...cleanProgress, 
         topicId, 
         updatedAt: new Date().toISOString() 
       }, { merge: true });
@@ -71,8 +75,12 @@ export const CurriculumService = {
       }
 
       const ref = doc(collection(db, CURRICULUM_PATH));
+      // Filter out undefined values
+      const cleanTopic = Object.fromEntries(
+        Object.entries(topic).filter(([_, v]) => v !== undefined)
+      );
       await setDoc(ref, { 
-        ...topic, 
+        ...cleanTopic, 
         id: ref.id,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString() 
@@ -88,7 +96,11 @@ export const CurriculumService = {
   updateGlobalTopic: async (topicId: string, data: any) => {
     try {
       const ref = doc(db, CURRICULUM_PATH, topicId);
-      await updateDoc(ref, { ...data, updatedAt: new Date().toISOString() });
+      // Filter out undefined values to prevent Firestore errors
+      const cleanData = Object.fromEntries(
+        Object.entries(data).filter(([_, v]) => v !== undefined)
+      );
+      await updateDoc(ref, { ...cleanData, updatedAt: new Date().toISOString() });
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `${CURRICULUM_PATH}/${topicId}`);
     }

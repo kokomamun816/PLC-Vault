@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Database, Search, Filter, ExternalLink, Info, Cpu, Zap, Activity } from 'lucide-react';
+import { Database, Search, Filter, ExternalLink, Info, Cpu, Zap, Activity, X } from 'lucide-react';
 
 const DEVICES = [
   {
@@ -96,11 +96,11 @@ export const DeviceLibrary: React.FC = () => {
   );
 
   return (
-    <div className="p-8 space-y-8 font-mono">
+    <div className="p-8 space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="font-serif italic text-3xl text-[#141414] font-bold">Sensor & Device Library</h2>
-          <p className="text-xs text-[#141414]/70 uppercase tracking-widest mt-1 font-semibold">Delta PLC Integration Guide</p>
+          <h2 className="module-title text-3xl text-[#141414]">Sensor & Device Library</h2>
+          <p className="vault-label mt-1">Delta PLC Integration Guide</p>
         </div>
         <div className="flex gap-4 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
@@ -138,14 +138,14 @@ export const DeviceLibrary: React.FC = () => {
                 {device.type}
               </span>
             </div>
-            <h3 className="font-serif italic text-xl mb-2 group-hover:text-[#FF6321] transition-colors font-bold text-[#141414]">{device.name}</h3>
-            <p className="text-xs text-[#141414]/90 mb-6 flex-1 line-clamp-2 font-medium">{device.function}</p>
+            <h3 className="vault-value text-xl mb-2 group-hover:text-[#FF6321] transition-colors">{device.name}</h3>
+            <p className="text-xs text-[#141414]/90 mb-6 flex-1 line-clamp-2">{device.function}</p>
             
             <div className="space-y-1 mb-6">
               {Object.entries(device.specs).slice(0, 2).map(([key, value]) => (
-                <div key={key} className="flex justify-between text-[10px] uppercase border-b border-[#141414]/10 pb-1 font-semibold">
-                  <span className="text-[#141414]/60">{key}</span>
-                  <span className="text-[#141414]">{value}</span>
+                <div key={key} className="flex justify-between border-b border-[#141414]/10 pb-1">
+                  <span className="vault-label mb-0">{key}</span>
+                  <span className="vault-value text-[10px]">{value}</span>
                 </div>
               ))}
             </div>
@@ -162,28 +162,28 @@ export const DeviceLibrary: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141414]/80 backdrop-blur-sm">
           <div className="bg-white border-2 border-[#141414] w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
             <div className="sticky top-0 bg-white border-b-2 border-[#141414] p-6 flex justify-between items-center">
-              <h3 className="font-serif italic text-2xl">{viewingDevice.name}</h3>
+              <h3 className="module-title text-2xl">{viewingDevice.name}</h3>
               <button onClick={() => setViewingDevice(null)} className="p-2 hover:bg-[#141414]/5">
-                <Info className="w-6 h-6 rotate-45" />
+                <X className="w-6 h-6" />
               </button>
             </div>
             
             <div className="p-8 space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                  <h4 className="text-xs uppercase tracking-widest text-[#141414]/70 border-b border-[#141414]/20 pb-1 font-bold">Specifications</h4>
+                  <h4 className="vault-label border-b border-[#141414]/20 pb-1">Specifications</h4>
                   <div className="space-y-2">
                     {Object.entries(viewingDevice.specs).map(([key, value]) => (
-                      <div key={key} className="flex justify-between text-sm font-medium">
-                        <span className="uppercase text-[#141414]/60">{key}</span>
-                        <span className="font-bold text-[#141414]">{value}</span>
+                      <div key={key} className="flex justify-between">
+                        <span className="vault-label mb-0">{key}</span>
+                        <span className="vault-value">{value}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <h4 className="text-xs uppercase tracking-widest text-[#141414]/70 border-b border-[#141414]/20 pb-1 font-bold">Use Case</h4>
-                  <p className="text-sm leading-relaxed text-[#141414] font-medium">{viewingDevice.useCase}</p>
+                  <h4 className="vault-label border-b border-[#141414]/20 pb-1">Use Case</h4>
+                  <p className="text-sm leading-relaxed text-[#141414]">{viewingDevice.useCase}</p>
                 </div>
               </div>
 

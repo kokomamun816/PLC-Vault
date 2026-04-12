@@ -33,11 +33,11 @@ export const Admin: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="vault-typography space-y-8">
       <div className="flex justify-between items-end mb-12">
         <div>
-          <h1 className="font-serif italic text-5xl text-[#141414] mb-2">Admin Panel</h1>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#141414]/40">System Management & Content Control</p>
+          <h1 className="module-title text-5xl text-[#141414] mb-2">Admin Panel</h1>
+          <p className="vault-label">System Management & Content Control</p>
         </div>
         <div className="flex gap-4">
           <button 
@@ -76,8 +76,8 @@ export const Admin: React.FC = () => {
           {activeTab === 'curriculum' && (
             <div className="space-y-8">
               <div className="flex justify-between items-center">
-                <h2 className="font-serif italic text-2xl">Manage Curriculum</h2>
-                <button className="flex items-center gap-2 bg-[#141414] text-[#E4E3E0] px-4 py-2 font-mono text-[10px] uppercase tracking-widest hover:bg-[#FF6321] transition-colors">
+                <h2 className="vault-subtitle text-2xl mb-0">Manage Curriculum</h2>
+                <button className="flex items-center gap-2 bg-[#141414] text-[#E4E3E0] px-4 py-2 vault-label mb-0 hover:bg-[#FF6321] transition-colors">
                   <Plus className="w-4 h-4" /> Add Topic
                 </button>
               </div>
@@ -101,8 +101,8 @@ export const Admin: React.FC = () => {
                         <div className="flex items-center gap-4">
                           <span className="font-mono text-xs text-[#141414]/40">{topic.orderIndex.toString().padStart(2, '0')}</span>
                           <div>
-                            <h3 className="font-serif italic text-lg">{topic.title}</h3>
-                            <p className="font-mono text-[10px] text-[#141414]/60">{topic.module}</p>
+                            <h3 className="text-lg font-bold mb-1">{topic.title}</h3>
+                            <p className="vault-label mb-0 text-[#141414]/60">{topic.module}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">

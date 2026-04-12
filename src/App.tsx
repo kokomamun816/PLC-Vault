@@ -12,6 +12,7 @@ import { Tasks } from './pages/Tasks';
 import { Attendance } from './pages/Attendance';
 import { Tools } from './pages/Tools';
 import { HardwareLibrary } from './pages/HardwareLibrary';
+import { HardwareDetailView } from './pages/HardwareDetailView';
 import { ProjectExplorer } from './pages/ProjectExplorer';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import Login from './Login';
@@ -45,6 +46,7 @@ const AppContent: React.FC = () => {
           <Route path="attendance" element={user ? <Attendance /> : <Login />} />
           <Route path="tools" element={user ? <Tools /> : <Login />} />
           <Route path="hardware" element={user ? <HardwareLibrary /> : <Login />} />
+          <Route path="hardware/:slug" element={user ? <HardwareDetailView /> : <Login />} />
           <Route path="project-explorer" element={user ? <ProjectExplorer /> : <Login />} />
           <Route path="admin" element={isAdmin ? <AdminDashboard /> : <Navigate to="/" replace />} />
           <Route path="login" element={user ? <Navigate to="/" replace /> : <Login />} />

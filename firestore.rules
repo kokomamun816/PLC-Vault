@@ -50,22 +50,52 @@ service cloud.firestore {
     }
 
     function isValidComponent(data) {
-      return data.keys().hasAll(['name', 'modelNumber', 'brandId', 'categoryId', 'status']) &&
+      return data.keys().hasAll(['name', 'slug', 'modelNumber', 'brandId', 'categoryId', 'status']) &&
              isValidString(data.name, 1, 200) &&
+             isValidString(data.slug, 1, 200) &&
              isValidString(data.modelNumber, 1, 100) &&
-             data.status in ['active', 'draft', 'archived'];
+             data.status in ['active', 'draft', 'archived'] &&
+             (!('imageUrl' in data) || isValidUrl(data.imageUrl)) &&
+             (!('storagePath' in data) || data.storagePath is string) &&
+             (!('imageFileName' in data) || data.imageFileName is string) &&
+             (!('imageStatus' in data) || data.imageStatus in ['approved', 'pending', 'missing', 'rejected']) &&
+             (!('imageSource' in data) || data.imageSource in ['upload', 'ai-generated', 'url']) &&
+             (!('imagePrompt' in data) || data.imagePrompt is string) &&
+             (!('imageUpdatedAt' in data) || isValidDateString(data.imageUpdatedAt));
     }
 
     function isValidSensor(data) {
-      return data.keys().hasAll(['name', 'modelNumber', 'brandId', 'sensorType', 'outputLogic', 'status']) &&
+      return data.keys().hasAll(['name', 'slug', 'modelNumber', 'brandId', 'sensorType', 'outputLogic', 'status']) &&
              isValidString(data.name, 1, 200) &&
+             isValidString(data.slug, 1, 200) &&
              isValidString(data.modelNumber, 1, 100) &&
-             data.status in ['active', 'draft', 'archived'];
+             data.status in ['active', 'draft', 'archived'] &&
+             (!('imageUrl' in data) || isValidUrl(data.imageUrl)) &&
+             (!('storagePath' in data) || data.storagePath is string) &&
+             (!('imageFileName' in data) || data.imageFileName is string) &&
+             (!('imageStatus' in data) || data.imageStatus in ['approved', 'pending', 'missing', 'rejected']) &&
+             (!('imageSource' in data) || data.imageSource in ['upload', 'ai-generated', 'url']) &&
+             (!('imagePrompt' in data) || data.imagePrompt is string) &&
+             (!('imageUpdatedAt' in data) || isValidDateString(data.imageUpdatedAt));
     }
 
     function isValidProjectTemplate(data) {
       return data.keys().hasAll(['projectName', 'objective', 'status']) || 
              data.keys().hasAll(['projectName', 'description', 'status']); // Handling both blueprint and actual usage
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll(['name', 'type']) &&
+             isValidString(data.name, 1, 200) &&
+             isValidString(data.type, 1, 100);
+    }
+
+    function isValidTroubleshooting(data) {
+      return data.keys().hasAll(['problem', 'symptoms', 'possibleCauses', 'solutions', 'category']) &&
+             isValidString(data.problem, 1, 500) &&
+             data.symptoms is list &&
+             data.possibleCauses is list &&
+             data.solutions is list;
     }
 
     // ===============================================================
@@ -116,6 +146,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Devices
+    match /devices/{deviceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidDevice(request.resource.data);
+      allow update: if isAdmin() && isValidDevice(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Troubleshooting
+    match /troubleshooting/{entryId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidTroubleshooting(request.resource.data);
+      allow update: if isAdmin() && isValidTroubleshooting(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     // Curriculum Topics
     match /curriculumTopics/{topicId} {
       allow read: if isAuthenticated();
@@ -123,9 +169,17 @@ service cloud.firestore {
     }
 
     // Public Course Curriculum
-    match /public_courses/{courseId}/curriculum/{topicId} {
+    match /public_courses/{courseId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      match /curriculum/{topicId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+    }
+
+    // Connection Test
+    match /test/connection {
+      allow read: if true;
     }
 
     // Files

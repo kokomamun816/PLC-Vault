@@ -129,12 +129,12 @@ export const FileLibrary: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-120px)] gap-6">
+    <div className="vault-typography flex flex-col h-[calc(100vh-120px)] gap-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#141414] tracking-tight font-serif italic">Advanced Library</h1>
-          <p className="text-[#141414]/40 font-mono text-xs uppercase tracking-widest mt-1">Centralized Technical Assets & Documentation</p>
+          <h1 className="module-title text-3xl text-[#141414]">Advanced Library</h1>
+          <p className="vault-label mt-1">Centralized Technical Assets & Documentation</p>
         </div>
         <div className="flex items-center gap-3">
           <button 
@@ -161,7 +161,7 @@ export const FileLibrary: React.FC = () => {
         <div className="space-y-8 overflow-y-auto pr-2">
           {/* Categories */}
           <div className="space-y-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#141414]/40 px-2">Categories</p>
+            <p className="vault-label px-2">Categories</p>
             <div className="space-y-1">
               {categories.map(cat => (
                 <button
@@ -184,7 +184,7 @@ export const FileLibrary: React.FC = () => {
           {/* Recent Files */}
           {recentFiles.length > 0 && (
             <div className="space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#141414]/40 px-2">Recently Added</p>
+              <p className="vault-label px-2">Recently Added</p>
               <div className="space-y-3">
                 {recentFiles.map(file => (
                   <div key={file.id} className="flex items-center gap-3 px-2 group cursor-pointer" onClick={() => setPreviewFile(file)}>

@@ -8,6 +8,7 @@ import {
   Settings, 
   Cpu, 
   AlertTriangle,
+  Database,
   Trash2,
   Plus,
   Save,
@@ -21,9 +22,9 @@ import { AttendanceManager } from './AttendanceManager';
 import { QuizManager } from './QuizManager';
 import { DeviceManager } from './DeviceManager';
 import { TroubleshootingManager } from './TroubleshootingManager';
-// Other managers will be imported here
+import { HardwareManager } from './HardwareManager';
 
-type AdminTab = 'curriculum' | 'attendance' | 'files' | 'quiz' | 'tools' | 'devices' | 'troubleshooting';
+type AdminTab = 'curriculum' | 'attendance' | 'files' | 'quiz' | 'tools' | 'devices' | 'troubleshooting' | 'hardware';
 
 export const AdminDashboard: React.FC = () => {
   const { isAdmin, user } = useApp();
@@ -52,6 +53,7 @@ export const AdminDashboard: React.FC = () => {
     { id: 'tools', label: 'PLC Tools', icon: Settings },
     { id: 'devices', label: 'Devices', icon: Cpu },
     { id: 'troubleshooting', label: 'Troubleshooting', icon: AlertTriangle },
+    { id: 'hardware', label: 'Hardware Vault', icon: Database },
   ];
 
   return (
@@ -108,6 +110,7 @@ export const AdminDashboard: React.FC = () => {
             {activeTab === 'tools' && <div className="p-8 bg-white border border-[#141414]/10 text-center font-mono text-xs text-[#141414]/40">Tool Manager Coming Soon</div>}
             {activeTab === 'devices' && <DeviceManager />}
             {activeTab === 'troubleshooting' && <TroubleshootingManager />}
+            {activeTab === 'hardware' && <HardwareManager />}
           </motion.div>
         </main>
       </div>

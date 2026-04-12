@@ -9,10 +9,13 @@ export interface SyncStatus {
 }
 
 export const useSyncStatus = () => {
-  const [status, setStatus] = useState<SyncStatus>({
-    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
-    isSyncing: false,
-    lastSyncedAt: localStorage.getItem('lastSyncedAt'),
+  const [status, setStatus] = useState<SyncStatus>(() => {
+    const saved = localStorage.getItem('lastSyncedAt');
+    return {
+      isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+      isSyncing: false,
+      lastSyncedAt: (saved === "undefined" || saved === "null") ? null : saved,
+    };
   });
 
   useEffect(() => {

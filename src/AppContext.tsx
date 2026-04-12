@@ -143,7 +143,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } catch (e) {
         const errInfo = e instanceof Error ? e.message : String(e);
         setState(prev => ({ ...prev, error: errInfo }));
-        handleFirestoreError(e, OperationType.LIST, 'public_courses/plc_automation/curriculum');
+        // Log the error but don't throw in useEffect to avoid uncaught exceptions
+        console.error('Curriculum fetch error:', e);
       }
     };
 
@@ -185,7 +186,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       displayName: state.user.displayName,
       photoURL: state.user.photoURL,
       lastLogin: new Date().toISOString()
-    }, { merge: true }).catch(e => handleFirestoreError(e, OperationType.WRITE, `users/${uid}`));
+    }, { merge: true }).catch(e => {
+      console.error('User doc update error:', e);
+      setState(prev => ({ ...prev, error: e instanceof Error ? e.message : String(e) }));
+    });
 
     const unsubscribers = [
       CurriculumService.subscribeToUserProgress(uid, setUserProgress),
@@ -197,7 +201,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const ref = doc(collection(db, 'users', uid, 'projects'), project.id);
             batch.set(ref, { ...project, uid });
           });
-          batch.commit().catch(e => handleFirestoreError(e, OperationType.WRITE, `users/${uid}/projects`));
+          batch.commit().catch(e => {
+            console.error('Initial projects seed error:', e);
+            setState(prev => ({ ...prev, error: e instanceof Error ? e.message : String(e) }));
+          });
         }
         setState(prev => ({ ...prev, projects }));
       }),

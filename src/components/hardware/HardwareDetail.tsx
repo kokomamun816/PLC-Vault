@@ -1,6 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Cpu, Zap, Info, Link as LinkIcon, AlertCircle, BookOpen, Layers } from 'lucide-react';
+import { X, Cpu, Zap, Info, Link as LinkIcon, AlertCircle, BookOpen, Layers, ExternalLink } from 'lucide-react';
 import { HardwareComponent, Sensor, HardwareCategory, HardwareBrand } from '../../types';
 import { cn } from '../../lib/utils';
 
@@ -41,8 +42,8 @@ export const HardwareDetail: React.FC<HardwareDetailProps> = ({ item, category, 
                 <Cpu className="w-8 h-8" />
               </div>
               <div>
-                <h2 className="font-serif italic text-3xl font-bold tracking-tight">{item.name}</h2>
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E4E3E0]/60">
+                <h2 className="module-title text-3xl text-[#E4E3E0]">{item.name}</h2>
+                <p className="vault-label mb-0 text-[#E4E3E0]/60">
                   {brand?.name} • {category?.name} • {item.modelNumber}
                 </p>
               </div>
@@ -57,20 +58,37 @@ export const HardwareDetail: React.FC<HardwareDetailProps> = ({ item, category, 
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-8 space-y-12">
-            {/* Overview Section */}
+            {/* Image & Overview Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-2 space-y-8">
+                {/* Hero Image */}
+                <div className="aspect-video bg-white border-2 border-[#141414] relative overflow-hidden flex items-center justify-center group">
+                  {item.imageUrl && item.imageStatus === 'approved' ? (
+                    <img 
+                      src={item.imageUrl} 
+                      alt={item.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain p-4 transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-[#141414]/10">
+                      <Cpu size={80} />
+                      <span className="font-mono text-[10px] uppercase tracking-[0.4em] mt-4">Visual Pending</span>
+                    </div>
+                  )}
+                </div>
+
                 <section>
-                  <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold mb-4">
+                  <h3 className="vault-label mb-4 flex items-center gap-2">
                     <Info size={14} /> Description
                   </h3>
-                  <p className="text-lg text-[#0c0a0a] font-serif italic leading-relaxed">
+                  <p className="text-lg text-[#0c0a0a] leading-relaxed">
                     {item.description}
                   </p>
                 </section>
 
                 <section>
-                  <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold mb-4">
+                  <h3 className="vault-label mb-4 flex items-center gap-2">
                     <BookOpen size={14} /> Working Principle
                   </h3>
                   <div className="bg-white border-2 border-[#141414] p-6 shadow-[8px_8px_0px_0px_rgba(20,20,20,0.05)]">
@@ -83,15 +101,15 @@ export const HardwareDetail: React.FC<HardwareDetailProps> = ({ item, category, 
 
               <div className="space-y-6">
                 <div className="bg-[#141414] text-[#E4E3E0] p-6 space-y-4">
-                  <h4 className="font-mono text-[10px] uppercase tracking-widest font-bold border-b border-white/10 pb-2">Technical Specs</h4>
+                  <h4 className="vault-label text-white/60 border-b border-white/10 pb-2 mb-0">Technical Specs</h4>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <span className="font-mono text-[10px] text-white/40">I/O Type</span>
-                      <span className="font-mono text-xs font-bold">{item.ioType}</span>
+                      <span className="vault-label mb-0 text-white/40">I/O Type</span>
+                      <span className="vault-value text-white">{item.ioType}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="font-mono text-[10px] text-white/40">Delta Address</span>
-                      <span className="font-mono text-xs font-bold">{item.deltaAddressingPrefix || 'N/A'}</span>
+                      <span className="vault-label mb-0 text-white/40">Delta Address</span>
+                      <span className="vault-value text-white">{item.deltaAddressingPrefix || 'N/A'}</span>
                     </div>
                     {sensor && (
                       <>
@@ -171,7 +189,14 @@ export const HardwareDetail: React.FC<HardwareDetailProps> = ({ item, category, 
             <span className="font-mono text-[10px] text-[#141414]/40">
               Last Updated: {new Date(item.updatedAt).toLocaleDateString()}
             </span>
-            <div className="flex gap-4">
+            <div className="flex gap-6">
+              <Link 
+                to={`/hardware/${item.slug}`}
+                onClick={onClose}
+                className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#FF6321] hover:underline font-bold"
+              >
+                <ExternalLink size={12} /> View Full Page
+              </Link>
               <button className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#141414] hover:text-[#FF6321] transition-colors">
                 <LinkIcon size={12} /> Copy Reference
               </button>

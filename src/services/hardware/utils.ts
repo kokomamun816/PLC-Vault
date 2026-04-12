@@ -48,5 +48,26 @@ export const HardwareUtils = {
     }
     
     return true;
+  },
+
+  /**
+   * Returns the storage path for a component image based on its category
+   */
+  getStoragePath: (categoryName: string, fileName: string): string => {
+    const folder = categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    return `components/${folder}/${fileName}`;
+  },
+
+  /**
+   * Converts a base64 string to a Blob
+   */
+  base64ToBlob: (base64: string, mimeType: string = 'image/png'): Blob => {
+    const byteString = atob(base64.split(',')[1]);
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab], { type: mimeType });
   }
 };

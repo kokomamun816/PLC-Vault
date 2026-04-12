@@ -72,7 +72,7 @@ export const ProjectExplorer: React.FC = () => {
 
   if (activeProject) {
     return (
-      <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="vault-typography space-y-8 animate-in fade-in duration-500">
         {/* Detail Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-[#141414] pb-8">
           <div className="flex items-center gap-4">
@@ -83,8 +83,8 @@ export const ProjectExplorer: React.FC = () => {
               <ArrowLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="font-serif italic text-4xl text-[#080202] font-bold tracking-tight">{activeProject.projectName}</h1>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#141414]/40 mt-1">Automation Project Blueprint</p>
+              <h1 className="module-title text-4xl text-[#080202]">{activeProject.projectName}</h1>
+              <p className="vault-label mt-1">Automation Project Blueprint</p>
             </div>
           </div>
           <div className={cn(
@@ -101,20 +101,20 @@ export const ProjectExplorer: React.FC = () => {
           {/* Left Column: Overview & Logic */}
           <div className="lg:col-span-2 space-y-8">
             <section className="bg-white border-2 border-[#141414] p-8 shadow-[8px_8px_0px_0px_rgba(20,20,20,0.05)]">
-              <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold mb-6">
+              <h3 className="flex items-center gap-2 vault-label mb-6">
                 <Info size={14} /> Project Objective
               </h3>
-              <p className="text-xl text-[#0c0a0a] font-serif italic leading-relaxed">
+              <p className="text-xl text-[#0c0a0a] leading-relaxed">
                 {activeProject.description}
               </p>
             </section>
 
             <section className="bg-[#141414] text-[#E4E3E0] p-8 shadow-[8px_8px_0px_0px_rgba(20,20,20,0.2)]">
-              <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white/40 font-bold mb-6">
+              <h3 className="flex items-center gap-2 vault-label text-white/40 mb-6">
                 <Zap size={14} /> Control Logic Summary
               </h3>
               <div className="bg-white/5 border border-white/10 p-6">
-                <p className="font-mono text-sm leading-relaxed text-[#E4E3E0]">
+                <p className="text-sm leading-relaxed text-[#E4E3E0]">
                   {activeProject.logicSummary}
                 </p>
               </div>
@@ -124,7 +124,7 @@ export const ProjectExplorer: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Inputs */}
               <section className="space-y-4">
-                <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold">
+                <h3 className="flex items-center gap-2 vault-label">
                   <ArrowRight size={14} className="text-green-600" /> PLC Inputs (X)
                 </h3>
                 <div className="bg-white border-2 border-[#141414] overflow-hidden">
@@ -153,7 +153,7 @@ export const ProjectExplorer: React.FC = () => {
 
               {/* Outputs */}
               <section className="space-y-4">
-                <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold">
+                <h3 className="flex items-center gap-2 vault-label">
                   <ArrowRight size={14} className="text-[#FF6321]" /> PLC Outputs (Y)
                 </h3>
                 <div className="bg-white border-2 border-[#141414] overflow-hidden">
@@ -185,7 +185,7 @@ export const ProjectExplorer: React.FC = () => {
           {/* Right Column: Required Hardware List */}
           <div className="space-y-8">
             <section className="bg-white border-2 border-[#141414] p-6">
-              <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#141414]/40 font-bold mb-6">
+              <h3 className="flex items-center gap-2 vault-label mb-6">
                 <Layers size={14} /> Bill of Materials
               </h3>
               
@@ -268,13 +268,13 @@ export const ProjectExplorer: React.FC = () => {
   }
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="vault-typography space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* List Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="font-serif italic text-5xl text-[#080202] font-bold mb-2 tracking-tight">Project Explorer</h1>
+          <h1 className="module-title text-5xl text-[#080202] mb-2">Project Explorer</h1>
           <div className="flex items-center gap-3">
-            <p className="font-mono text-sm uppercase tracking-[0.2em] text-[#0c0a0a] font-semibold">Standard Automation Blueprints</p>
+            <p className="vault-label">Standard Automation Blueprints</p>
             {!isOnline && (
               <span className="px-2 py-0.5 bg-[#FF6321] text-white font-mono text-[8px] uppercase tracking-widest font-bold">Offline Mode</span>
             )}
@@ -315,10 +315,10 @@ export const ProjectExplorer: React.FC = () => {
               </span>
             </div>
             
-            <h3 className="font-serif italic text-2xl font-semibold text-[#080202] mb-3 tracking-tight group-hover:text-[#FF6321] transition-colors">
+            <h3 className="text-2xl font-semibold text-[#080202] mb-3 tracking-tight group-hover:text-[#FF6321] transition-colors">
               {project.projectName}
             </h3>
-            <p className="text-sm text-[#0c0a0a] font-mono leading-relaxed line-clamp-3 mb-6">
+            <p className="text-sm text-[#0c0a0a] leading-relaxed line-clamp-3 mb-6">
               {project.description}
             </p>
 

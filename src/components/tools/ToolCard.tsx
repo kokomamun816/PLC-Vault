@@ -35,9 +35,9 @@ export const ToolCard: React.FC<ToolCardProps> = ({
         </div>
         {!isRecent && <ChevronRight className="w-6 h-6 text-[#141414]/30 group-hover:text-[#141414] group-hover:translate-x-1 transition-all duration-300" />}
       </div>
-      <h3 className={cn("font-serif italic mb-3 font-semibold text-[#080202] tracking-tight", isRecent ? "text-lg" : "text-2xl")}>{name}</h3>
+      <h3 className={cn("mb-3 font-semibold text-[#080202] tracking-tight", isRecent ? "text-lg" : "text-2xl")}>{name}</h3>
       {!isRecent && (
-        <p className="text-[16px] text-[#0c0a0a] font-mono font-medium leading-relaxed line-clamp-3">
+        <p className="text-[16px] text-[#0c0a0a] leading-relaxed line-clamp-3">
           {description}
         </p>
       )}

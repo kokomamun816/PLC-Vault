@@ -95,6 +95,7 @@
       "type": "object",
       "properties": {
         "name": { "type": "string" },
+        "slug": { "type": "string" },
         "modelNumber": { "type": "string" },
         "brandId": { "type": "string" },
         "categoryId": { "type": "string" },
@@ -102,13 +103,19 @@
         "description": { "type": "string" },
         "deltaAddressingPrefix": { "type": "string" },
         "imageUrl": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "imageFileName": { "type": "string" },
+        "imageStatus": { "type": "string", "enum": ["approved", "pending", "missing", "rejected"] },
+        "imageSource": { "type": "string", "enum": ["upload", "ai-generated", "url"] },
+        "imagePrompt": { "type": "string" },
+        "imageUpdatedAt": { "type": "string", "format": "date-time" },
         "status": { "type": "string", "enum": ["active", "draft", "archived"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" },
         "createdBy": { "type": "string" },
         "updatedBy": { "type": "string" }
       },
-      "required": ["name", "modelNumber", "brandId", "categoryId", "status"]
+      "required": ["name", "slug", "modelNumber", "brandId", "categoryId", "status"]
     },
     "sensor": {
       "title": "Industrial Sensor",
@@ -116,6 +123,7 @@
       "type": "object",
       "properties": {
         "name": { "type": "string" },
+        "slug": { "type": "string" },
         "modelNumber": { "type": "string" },
         "brandId": { "type": "string" },
         "categoryId": { "type": "string" },
@@ -123,13 +131,36 @@
         "outputLogic": { "type": "string" },
         "sensingRange": { "type": "string" },
         "deltaAddressingPrefix": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "imageFileName": { "type": "string" },
+        "imageStatus": { "type": "string", "enum": ["approved", "pending", "missing", "rejected"] },
+        "imageSource": { "type": "string", "enum": ["upload", "ai-generated", "url"] },
+        "imagePrompt": { "type": "string" },
+        "imageUpdatedAt": { "type": "string", "format": "date-time" },
         "status": { "type": "string", "enum": ["active", "draft", "archived"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" },
         "createdBy": { "type": "string" },
         "updatedBy": { "type": "string" }
       },
-      "required": ["name", "modelNumber", "brandId", "sensorType", "outputLogic", "status"]
+      "required": ["name", "slug", "modelNumber", "brandId", "sensorType", "outputLogic", "status"]
+    },
+    "troubleshootingEntry": {
+      "title": "Troubleshooting Entry",
+      "description": "Common PLC faults and solutions",
+      "type": "object",
+      "properties": {
+        "problem": { "type": "string" },
+        "symptoms": { "type": "array", "items": { "type": "string" } },
+        "possibleCauses": { "type": "array", "items": { "type": "string" } },
+        "solutions": { "type": "array", "items": { "type": "string" } },
+        "deviceId": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["problem", "symptoms", "possibleCauses", "solutions", "category"]
     },
     "projectComponentMap": {
       "title": "Project Component Mapping",
@@ -166,6 +197,14 @@
     "/projectComponentMaps/{mapId}": {
       "schema": "projectComponentMap",
       "description": "Project-to-Hardware links"
+    },
+    "/devices/{deviceId}": {
+      "schema": "device",
+      "description": "Industrial hardware library"
+    },
+    "/troubleshooting/{entryId}": {
+      "schema": "troubleshootingEntry",
+      "description": "Common PLC faults and solutions"
     },
     "/curriculumTopics/{topicId}": {
       "schema": "curriculumTopic",
